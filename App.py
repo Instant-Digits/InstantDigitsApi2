@@ -10,7 +10,7 @@ from MangoDB import dbOperations
 from Shinol.QRgenerate import GenerateShinolQRPDF
 from FileUploaders.Files import saveUploadedFile, deleteFileByRelativePath
 
-app = FastAPI(title="Instant Digits API", version="v4.3.1")
+app = FastAPI(title="Instant Digits API", version="v4.3.1", docs_url=None, redoc_url=None, openapi_url=None)
 
 app.add_middleware(
     CORSMiddleware,
@@ -64,4 +64,4 @@ async def deleteFile(payload: dict = Body(...)):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("App:app", host="0.0.0.0", port=8085, reload=True)
+    uvicorn.run("App:app", port=8085)

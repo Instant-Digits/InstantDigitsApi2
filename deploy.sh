@@ -51,7 +51,8 @@ collect_deploy_files() {
     exit 1
   fi
 
-  mapfile -t DEPLOY_FILES < <("$py" - <<'PY'
+  local file_list
+  file_list=$("$py" - <<'PY'
 import ast
 from collections import deque
 from pathlib import Path
@@ -73,10 +74,7 @@ def module_files(dotted):
 
 def local_imports(pyfile):
     files = []
-    try:
-        tree = ast.parse(pyfile.read_text(encoding="utf-8"))
-    except (OSError, SyntaxError):
-        return files
+    tree = ast.parse(pyfile.read_text(encoding="utf-8"))
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
@@ -123,6 +121,7 @@ if Path("requirements.txt").is_file():
 print("\n".join(sorted(set(out))))
 PY
 )
+  mapfile -t DEPLOY_FILES <<< "$file_list"
 
   if [[ ${#DEPLOY_FILES[@]} -eq 0 ]]; then
     echo "No deploy files found from App.py." >&2
@@ -163,6 +162,7 @@ PROTECTED_DIRS = {
     ".mypy_cache",
     ".ruff_cache",
     "outputs",
+    "logs",
 }
 PROTECTED_FILES = {".env", "nohup.out"}
 
@@ -293,6 +293,11 @@ for rel in PY_FILES:
     except Exception as error:
         errors.append("import " + dotted + ": " + str(error))
 
+try:
+    importlib.import_module("App")
+except Exception as error:
+    errors.append("import App: " + str(error))
+
 if errors:
     print("REMOTE IMPORT CHECK FAILED")
     for error in errors:
@@ -351,6 +356,8 @@ if ! command -v rsync >/dev/null 2>&1; then
   exit 1
 fi
 
+verify_local_syntax
+
 echo "Checking remote directory..."
 if ! ssh_cmd "test -d '$REMOTE_DIR'"; then
   echo "Remote directory does not exist: $REMOTE_DIR" >&2
@@ -366,8 +373,6 @@ RSYNC_FLAGS=(
   --relative
   -e "$RSYNC_SSH"
 )
-
-verify_local_syntax
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
   echo
@@ -385,6 +390,4 @@ ssh_cmd "sed -i 's/\r$//' '$REMOTE_DIR/startApis.sh' && chmod +x '$REMOTE_DIR/st
 verify_remote_app_imports
 
 echo
-echo "All fine. Opening the remote server in $REMOTE_DIR..."
-# shellcheck disable=SC2086
-ssh $SSH_OPTS -t "$REMOTE" "cd '$REMOTE_DIR' && exec bash -l"
+echo "Remote import check complete; server was not started."
