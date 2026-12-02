@@ -5,7 +5,7 @@ set -euo pipefail
 
 SSH_USER="${SSH_USER:-ubuntu}"
 SSH_HOST="${SSH_HOST:-149.56.131.141}"
-REMOTE_DIR="${REMOTE_DIR:-/home/ubuntu/InstantDigits/Apis}"
+REMOTE_DIR="${REMOTE_DIR:-/home/ubuntu/InstantDigits/Common/Apis}"
 CTRL_SOCK="${TMPDIR:-/tmp}/instantdigits-deploy-$$.sock"
 SSH_OPTS="${SSH_OPTS:--o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ControlMaster=auto -o ControlPath=${CTRL_SOCK} -o ControlPersist=30}"
 
