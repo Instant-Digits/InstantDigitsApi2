@@ -7,7 +7,6 @@ import os
 
 from ImageProcessing import FaceProcessing
 from MangoDB import dbOperations
-from IntelliGold import Main as IntelliGold
 from Shinol.QRgenerate import GenerateShinolQRPDF
 from FileUploaders.Files import saveUploadedFile, deleteFileByRelativePath
 
@@ -50,45 +49,6 @@ async def shinol_qr_generator(request: Request):
     filename = GenerateShinolQRPDF(enData, label, address)
     return FileResponse(filename)
 
-@app.post("/UpdateADoc")
-async def insert_or_update_doc(request: Request):
-    if not mangoIsOn:
-        return JSONResponse({'status': False, 'mes': 'Database is NOT reachable.'}, status_code=404)
-    data = await request.json()
-    return dbOperations.updateDoc(data)
-
-@app.post("/DeleteADoc")
-async def delete_doc(request: Request):
-    if not mangoIsOn:
-        return JSONResponse({'status': False, 'mes': 'Database is NOT reachable.'}, status_code=404)
-    data = await request.json()
-    return dbOperations.deleteADoc(data)
-
-@app.post("/ReadADoc")
-async def get_doc(request: Request):
-    if not mangoIsOn:
-        return JSONResponse({'status': False, 'mes': 'Database is NOT reachable.'}, status_code=404)
-    data = await request.json()
-    return dbOperations.getADoc(data)
-
-@app.post("/QueryACollection")
-async def query_docs(request: Request):
-    if not mangoIsOn:
-        return JSONResponse({'status': False, 'mes': 'Database is NOT reachable.'}, status_code=404)
-    data = await request.json()
-    return dbOperations.queryADocs(data)
-
-@app.post("/IntelliGoldSpecialTasks")
-async def intelli_gold_tasks(request: Request):
-    if not mangoIsOn:
-        return JSONResponse({'status': False, 'mes': 'Database is NOT reachable.'}, status_code=404)
-    data = await request.json()
-    out = IntelliGold.taskDivider(data, dbOperations=dbOperations)
-    if 'file' in out and out['status']:
-        return FileResponse(out['file'])
-    return out
-
-
 @app.post("/files/uploadAFile/")
 async def upload_file_local(
     file: UploadFile = File(...),
@@ -104,4 +64,4 @@ async def deleteFile(payload: dict = Body(...)):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=5000, reload=True)
+    uvicorn.run("App:app", host="0.0.0.0", port=8085, reload=True)

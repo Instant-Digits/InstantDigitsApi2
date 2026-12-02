@@ -1,5 +1,0 @@
-2025-07-06 13:40:11,053 - ERROR - Form data requires "python-multipart" to be installed. 
-You can install "python-multipart" with: 
-
-pip install python-multipart
-
